@@ -1,0 +1,457 @@
+// Structured project data. Every claim is drawn from the project's own repository or, where
+// marked `evidence: "cv"`, from Kazeem's CV only (no public source to inspect).
+//
+// To add a project: append an object below. Pages, the explorer, search and the sitemap pick it up.
+
+export type Category =
+  | "security-tools"
+  | "application-security"
+  | "vulnerability-research"
+  | "security-operations"
+  | "backend-engineering"
+  | "labs";
+
+export const categories: { id: Category; label: string; blurb: string }[] = [
+  { id: "security-tools", label: "Security tools", blurb: "Open-source tools I designed and built." },
+  { id: "application-security", label: "Application security", blurb: "Web, API and mobile application assessments." },
+  { id: "vulnerability-research", label: "Vulnerability research", blurb: "Issues found outside a lab and reported to the owner." },
+  { id: "security-operations", label: "Security operations", blurb: "Detection, logging and response." },
+  { id: "backend-engineering", label: "Backend engineering", blurb: "Services, queues, storage and APIs." },
+  { id: "labs", label: "Labs and experiments", blurb: "Hands-on work in deliberately vulnerable or isolated environments." },
+];
+
+export type Kind = "tool" | "assessment" | "disclosure" | "lab" | "notes";
+
+export interface Decision {
+  title: string;
+  body: string;
+  ref?: string;
+}
+
+export interface Project {
+  slug: string;
+  name: string;
+  kind: Kind;
+  /** One line: what it is. */
+  tagline: string;
+  categories: Category[];
+  year: string;
+  status: string;
+  /** Where the facts on this page come from. */
+  evidence: "repository" | "cv";
+  summary: string;
+  problem?: string;
+  whyItMatters?: string;
+  architecture?: { text: string; components: { name: string; role: string }[] };
+  stack: string[];
+  decisions?: Decision[];
+  security?: string[];
+  limitations?: string[];
+  demo?:
+    | { type: "image"; src: string; alt: string; caption: string }
+    | { type: "output"; lang: string; code: string; caption: string };
+  links: { repo?: string; live?: string; docs?: string; report?: string; article?: string };
+  numbers?: { label: string; value: string }[];
+}
+
+const GH = "https://github.com/kazeemabubakri20255-prog";
+
+export const projects: Project[] = [
+  {
+    slug: "sentrix",
+    name: "SENTRIX",
+    kind: "tool",
+    tagline: "Web security assessment platform",
+    categories: ["security-tools", "backend-engineering"],
+    year: "2026",
+    status: "v0.1.2 released",
+    evidence: "repository",
+    summary:
+      "Runs passive, non-destructive checks against websites whose ownership has been proven, records the evidence for every result, including the checks it could not run, and turns each run into a PDF report.",
+    problem:
+      "Automated scanners are easy to aim at sites you don't own, and most report a clean result for anything they never managed to check.",
+    whyItMatters:
+      "A scanner that can be pointed anywhere is an attack tool, and one that hides what it didn't test gives a false sense of safety. SENTRIX is built so that neither can happen.",
+    architecture: {
+      text: `browser ──► Caddy ──► web (Next.js)
+                  └─► api (FastAPI) ──► PostgreSQL
+                          │  publishes job
+                          ▼
+                       Valkey ──► scanner (engine, internet egress only, no DB)
+                          ▲            │ results + progress
+                          └────────────┘
+                       internal worker ──► persists results, scores, renders PDFs`,
+      components: [
+        { name: "web", role: "Next.js frontend, built contract-first against the API's OpenAPI spec." },
+        { name: "api", role: "FastAPI service: accounts, server-side sessions, CSRF protection, target verification, assessments." },
+        { name: "scanner", role: "Celery worker running the engine. Internet egress only; holds no database credentials." },
+        { name: "engine", role: "SSRF-safe network layer, collectors and 31 passive checks across two engines." },
+        { name: "internal worker", role: "Persists results, computes the score with coverage, renders PDF reports." },
+      ],
+    },
+    stack: ["Python", "FastAPI", "PostgreSQL", "Celery", "Valkey", "Next.js", "TypeScript", "Docker", "Caddy"],
+    decisions: [
+      {
+        title: "Ownership before any request",
+        body: "An external site is assessed only after a TXT record at _sentrix-verify.<host> proves control of it. An account alone never authorizes scanning a third-party site.",
+        ref: "ADR D8",
+      },
+      {
+        title: "Two-layer SSRF defence",
+        body: "The engine validates and resolves every URL, allows only public addresses, pins the connection to the checked IP and re-validates each redirect; an egress firewall on the scanner network is the second layer. Either alone has known bypasses.",
+        ref: "ADR D7",
+      },
+      {
+        title: "Scanner workers hold no database credentials",
+        body: "The process that talks to hostile websites can't read other users' data even if a parser bug is exploited. Results go to an internal worker that does the persisting.",
+        ref: "ADR D3",
+      },
+      {
+        title: "Six result statuses, never default to pass",
+        body: "A check that produces nothing becomes ERROR; one that can't observe what it needs is NOT_TESTED. Neither is ever shown as success.",
+        ref: "ADR D9",
+      },
+      {
+        title: "The score counts what wasn't tested",
+        body: "NOT_TESTED and ERROR stay in the denominator and the score is always shown with its coverage, so an incomplete assessment can't score 100.",
+        ref: "ADR D10",
+      },
+    ],
+    security: [
+      "Passive only: no attack payloads, no credential attempts, no exploitation.",
+      "At most 14 requests (engine A) and 40 requests (engine B) per run, at 2 requests per second.",
+      "Server-side sessions rather than JWTs; passwords hashed with argon2id.",
+    ],
+    limitations: [
+      "A PASS is narrow: it states what one check observed on a few requests, not that an application is secure.",
+      "Cross-account access-control verification (APP-AC-001) is not implemented yet and is always reported as NOT_TESTED.",
+      "Severities are provisional and not yet calibrated against a body of real targets.",
+    ],
+    links: {
+      repo: `${GH}/sentrix`,
+      docs: `${GH}/sentrix/blob/main/docs/methodology.md`,
+      article: "/writing/never-default-to-pass/",
+    },
+    numbers: [
+      { label: "Passive checks", value: "31" },
+      { label: "Automated tests", value: "266" },
+      { label: "Architecture decision records", value: "13" },
+    ],
+  },
+  {
+    slug: "bola-probe",
+    name: "bola-probe",
+    kind: "tool",
+    tagline: "API authorization tester",
+    categories: ["security-tools", "application-security"],
+    year: "2026",
+    status: "v0.1.0, tested in CI",
+    evidence: "repository",
+    summary:
+      "A command-line tool that tests an API for broken object-level authorization by requesting each object as its owner and as every other identity, then comparing the responses.",
+    problem:
+      "When an API checks who you are but not whether an object is yours, the leak arrives as a normal 200 OK with valid data. Scanners looking for errors walk straight past it.",
+    whyItMatters:
+      "Broken object-level authorization is first on the OWASP API Security Top 10 (2023). It can't be found without knowing who owns what, which is exactly the information bola-probe is given.",
+    architecture: {
+      text: `config.yaml ──► loader ──► scanner ──► comparator ──► report (table / JSON)
+   identities        ${"${ENV}"} tokens   owner baseline,    JSON normalised,
+   objects + owners                 then every other    volatile fields
+                                    identity            ignored`,
+      components: [
+        { name: "loader", role: "Validates the YAML config; tokens come from ${ENV} references so they're never committed." },
+        { name: "scanner", role: "Sends each request as the owner, then as every other identity. Cookies go per request, so identities never share a jar." },
+        { name: "comparator", role: "Normalises JSON, drops ignore_fields, and measures similarity against the owner's response." },
+        { name: "report", role: "Terminal table or JSON, with exit codes so it can gate a CI pipeline." },
+      ],
+    },
+    stack: ["Python", "httpx", "PyYAML", "pytest", "Ruff", "GitHub Actions"],
+    decisions: [
+      { title: "Read-only by default", body: "POST, PUT, PATCH and DELETE can change other users' data, so a config using them is rejected unless --allow-unsafe-methods is passed." },
+      { title: "A verdict for 'look at this'", body: "Many APIs answer forbidden requests with 200 and an error body. Calling those vulnerable creates false positives; calling them enforced hides partial leaks. They become review." },
+      { title: "Redirects are not followed", body: "A 302 to a login page is a refusal, not a leak." },
+    ],
+    security: ["Tokens are read from the environment, never from the config file.", "A delay between requests and an authorized-use notice on every run."],
+    limitations: [
+      "Tests only the objects and identities it is given; it doesn't discover endpoints or guess IDs.",
+      "Similarity is textual, so the same object in a different shape may land in review rather than vulnerable.",
+    ],
+    demo: {
+      type: "output",
+      lang: "plaintext",
+      caption: "Real output against the bundled demo API in its vulnerable mode.",
+      code: `VERDICT     REQUEST               OWNER  AS         STATUS      SIMILARITY
+vulnerable  GET /api/orders/1001  alice  bob        200 -> 200  1.00
+vulnerable  GET /api/orders/1002  bob    alice      200 -> 200  1.00
+enforced    GET /api/orders/1001  alice  anonymous  200 -> 401  -
+enforced    GET /api/orders/1002  bob    anonymous  200 -> 401  -
+enforced    GET /api/users/alice  alice  bob        200 -> 403  -
+enforced    GET /api/users/alice  alice  anonymous  200 -> 401  -
+enforced    GET /api/users/bob    bob    alice      200 -> 403  -
+enforced    GET /api/users/bob    bob    anonymous  200 -> 401  -
+
+vulnerable: 2  review: 0  no-baseline: 0  enforced: 6`,
+    },
+    links: { repo: `${GH}/bola-probe`, article: "/writing/authenticated-is-not-authorized/" },
+  },
+  {
+    slug: "secheaders",
+    name: "secheaders",
+    kind: "tool",
+    tagline: "Security header and cookie auditor",
+    categories: ["security-tools", "application-security", "backend-engineering"],
+    year: "2026",
+    status: "Live",
+    evidence: "repository",
+    summary:
+      "Grades a site's HTTP security headers and cookie flags from A to F, as a command-line tool that can fail a CI build and as a web app anyone can use.",
+    problem:
+      "Missing or weak response headers (HSTS, CSP, framing, cookie flags) are easy to ship and easy to miss in review.",
+    whyItMatters:
+      "The web version fetches URLs that visitors type in, which makes its server a classic SSRF target. Building it safely was the more interesting half of the project.",
+    architecture: {
+      text: `browser ──► static page ──► /api/scan (Netlify Function)
+                                  │ parse URL · resolve DNS · check every address
+                                  │ pin the socket to the checked IP
+                                  ▼
+                              target site  (headers only, ≤5 redirects, each re-validated)`,
+      components: [
+        { name: "CLI", role: "Python, one read-only request, exit codes for CI." },
+        { name: "guard", role: "Refuses private, loopback, link-local, metadata, CGNAT and reserved ranges, including IPv4-mapped, NAT64 and 6to4 forms." },
+        { name: "fetcher", role: "Pins the connection to the checked address (closing DNS rebinding), follows redirects manually and reads headers only." },
+        { name: "grader", role: "Same checks in Python and JavaScript, held together by shared test fixtures." },
+      ],
+    },
+    stack: ["Python", "httpx", "JavaScript", "Netlify Functions", "pytest", "node:test", "GitHub Actions"],
+    decisions: [
+      { title: "Every resolved address must be public", body: "A hostname is refused if any of its DNS records is private, which stops mixed public/private answers." },
+      { title: "Untrusted values are never HTML", body: "Header values come from arbitrary sites, so the page writes them with textContent only." },
+      { title: "It passes its own audit", body: "The site ships a strict CSP with no inline script or style, and a test asserts it grades A on its own checks." },
+    ],
+    security: ["No body is downloaded; requests time out after 8 seconds.", "Shared fixtures make the CLI and the website grade a site identically."],
+    limitations: ["Presence and shape of headers are graded, not whether a CSP is tight enough for a particular app.", "No per-visitor rate limiting beyond the hosting platform's own."],
+    demo: {
+      type: "image",
+      src: "/images/secheaders-web.png",
+      alt: "The secheaders web app showing grade F for a demo site, with fail and warn results for HSTS, CSP, framing and cookie flags.",
+      caption: "The web interface rendering a deliberately weak demo response.",
+    },
+    links: { repo: `${GH}/secheaders`, live: "https://secheaders.netlify.app" },
+  },
+  {
+    slug: "minisoc",
+    name: "MiniSOC",
+    kind: "tool",
+    tagline: "Intrusion detection and response tool",
+    categories: ["security-operations"],
+    year: "2026",
+    status: "Source not published",
+    evidence: "cv",
+    summary:
+      "Python intrusion detection and response tool. Detects network activity with Scapy, stores events in SQLite, has a Rich terminal interface and blocks addresses automatically through iptables.",
+    stack: ["Python", "Scapy", "SQLite", "Rich", "iptables"],
+    links: {},
+  },
+  {
+    slug: "log-correlation-engine",
+    name: "Log Correlation Engine",
+    kind: "tool",
+    tagline: "Security event correlation",
+    categories: ["security-operations"],
+    year: "2026",
+    status: "Source not published",
+    evidence: "cv",
+    summary: "Python tool on Kali Linux that links security events from several log sources.",
+    stack: ["Python", "Kali Linux"],
+    links: {},
+  },
+  {
+    slug: "sentinel",
+    name: "Sentinel",
+    kind: "tool",
+    tagline: "AI threat detection service (hackathon)",
+    categories: ["security-operations", "backend-engineering"],
+    year: "2026",
+    status: "Hackathon project, source not published",
+    evidence: "cv",
+    summary: "AI threat detection service built with TypeScript and Express on 0G Compute and Storage for the 0G Labs Zero Cup hackathon.",
+    stack: ["TypeScript", "Express", "0G Compute", "0G Storage"],
+    links: {},
+  },
+  {
+    slug: "wifi-scanner-logger",
+    name: "wifi-scanner-logger",
+    kind: "tool",
+    tagline: "Passive Wi-Fi logger for unrooted Android",
+    categories: ["security-tools", "labs"],
+    year: "2026",
+    status: "Early utility",
+    evidence: "repository",
+    summary:
+      "Polls termux-wifi-scaninfo every 60 seconds, logs each network's SSID, BSSID, signal, frequency and security to SQLite, and flags networks that appear or disappear between scans.",
+    problem: "Wireless tooling usually assumes root and monitor-mode hardware.",
+    whyItMatters: "This works through Android's permitted APIs on a stock phone, so passive visibility needs nothing special.",
+    stack: ["Python", "SQLite", "Termux:API"],
+    security: ["Passive only: it records what any phone already sees and never connects to or attacks a network."],
+    links: { repo: `${GH}/wifi-scanner-logger` },
+  },
+  {
+    slug: "vampi-api-assessment",
+    name: "VAmPI API assessment",
+    kind: "assessment",
+    tagline: "Authorization-focused REST API assessment",
+    categories: ["application-security"],
+    year: "2026",
+    status: "Complete",
+    evidence: "repository",
+    summary:
+      "Five findings in a deliberately vulnerable REST API, mapped to the OWASP API Security Top 10 (2023) and confirmed by hand with curl, including account takeover and mass assignment to admin.",
+    stack: ["curl", "Docker"],
+    links: { report: "/research/vampi-api-assessment/", repo: `${GH}/vampi-api-security-lab` },
+  },
+  {
+    slug: "juice-shop-dvwa",
+    name: "Juice Shop and DVWA assessment",
+    kind: "assessment",
+    tagline: "Web application assessment",
+    categories: ["application-security"],
+    year: "2026",
+    status: "Complete",
+    evidence: "repository",
+    summary:
+      "SQL injection login bypass found by hand after sqlmap missed it, DOM XSS, IDOR, an admin API with no server-side role check, and command injection and file upload to code execution.",
+    stack: ["Burp Suite", "sqlmap", "Docker", "Kali Linux"],
+    links: { report: "/research/juice-shop-dvwa/", repo: `${GH}/owasp-juice` },
+  },
+  {
+    slug: "metasploitable-2",
+    name: "Metasploitable 2 penetration test",
+    kind: "assessment",
+    tagline: "Internal network penetration test (PTES)",
+    categories: ["labs"],
+    year: "2026",
+    status: "Complete",
+    evidence: "repository",
+    summary:
+      "Fifteen findings rated by severity, each with proof of concept, impact, remediation and screenshot evidence, from service backdoors to default credentials.",
+    stack: ["Nmap", "Metasploit", "Kali Linux", "VirtualBox"],
+    links: { report: "/research/metasploitable-2/", repo: `${GH}/metasploitable2-pentest-report` },
+  },
+  {
+    slug: "university-portal-disclosure",
+    name: "Student portal disclosure",
+    kind: "disclosure",
+    tagline: "Passive checks, reported to the owner",
+    categories: ["vulnerability-research"],
+    year: "2026",
+    status: "Reported and acknowledged",
+    evidence: "cv",
+    summary:
+      "Noticed weaknesses on my university's student portal and checked it with passive methods only (curl and securityheaders.com): no redirect from HTTP to HTTPS, no HSTS, missing security headers and headers exposing software versions. Reported it to the university IT directorate, whose director acknowledged it. No further testing.",
+    stack: ["curl", "securityheaders.com"],
+    links: {},
+  },
+  {
+    slug: "diva-mobsf",
+    name: "DIVA Android static analysis",
+    kind: "assessment",
+    tagline: "Mobile application security assessment",
+    categories: ["application-security", "labs"],
+    year: "2026",
+    status: "Complete",
+    evidence: "repository",
+    summary:
+      "The DIVA app reviewed with MobSF: debuggable build, exported content provider and activities, raw SQL, insecure storage and v1-only debug signing. Each scanner result was checked against the evidence first.",
+    stack: ["MobSF", "Android"],
+    links: { repo: `${GH}/MobSF` },
+  },
+  {
+    slug: "linux-post-exploitation",
+    name: "Linux post-exploitation",
+    kind: "lab",
+    tagline: "What an attacker learns after access",
+    categories: ["labs"],
+    year: "2026",
+    status: "Complete",
+    evidence: "repository",
+    summary:
+      "After access through CVE-2011-2523 on Metasploitable 2: host and account enumeration, SUID/SGID review, credential-file permissions, and cron persistence demonstrated and cleaned up.",
+    stack: ["Kali Linux", "Metasploitable 2"],
+    links: { repo: `${GH}/post-exploit` },
+  },
+  {
+    slug: "network-trace",
+    name: "One request, packet by packet",
+    kind: "lab",
+    tagline: "Wireshark traffic analysis",
+    categories: ["labs"],
+    year: "2026",
+    status: "Complete",
+    evidence: "repository",
+    summary:
+      "A web request traced through DNS, TCP, plaintext HTTP and TLS 1.3 as it actually happened, including resolver failover, IPv6-to-IPv4 fallback and SNI visible before encryption.",
+    stack: ["Wireshark", "curl", "Kali Linux"],
+    links: { repo: `${GH}/wireshark`, article: "/writing/one-request-packet-by-packet/" },
+  },
+  {
+    slug: "dvwa-practice",
+    name: "DVWA read as code",
+    kind: "notes",
+    tagline: "Every security level, explained from the source",
+    categories: ["application-security", "labs"],
+    year: "2026",
+    status: "Complete",
+    evidence: "repository",
+    summary:
+      "Command injection, CSRF, file inclusion, SQL injection and blind SQL injection at every DVWA level: what each defence does, why the payload gets past it, and what the Impossible level does correctly.",
+    stack: ["DVWA", "Burp Suite"],
+    links: { repo: `${GH}/dvwa-practice` },
+  },
+  {
+    slug: "social-engineering-lab",
+    name: "Social engineering lab",
+    kind: "lab",
+    tagline: "Phishing simulation in an isolated lab",
+    categories: ["labs"],
+    year: "2026",
+    status: "Complete",
+    evidence: "repository",
+    summary:
+      "A GoPhish campaign against a fictional company through sandboxed SMTP, OSINT-based pretexting mapped to MITRE ATT&CK T1598, and awareness training material.",
+    stack: ["GoPhish", "MITRE ATT&CK"],
+    links: { repo: `${GH}/social-engineering-lab` },
+  },
+  {
+    slug: "kali-tool-deep-dives",
+    name: "Kali tool deep dives",
+    kind: "notes",
+    tagline: "How individual tools actually work",
+    categories: ["labs"],
+    year: "2026",
+    status: "Ongoing",
+    evidence: "repository",
+    summary: "Origin, architecture, mechanism, failure modes and security assumptions of individual Kali Linux tools, starting with Nmap.",
+    stack: ["Nmap", "Kali Linux"],
+    links: { repo: `${GH}/kali-tool-deep-dives` },
+  },
+  {
+    slug: "bandit-practice",
+    name: "OverTheWire Bandit",
+    kind: "notes",
+    tagline: "Levels 0 to 34, written up as methods",
+    categories: ["labs"],
+    year: "2026",
+    status: "Complete",
+    evidence: "repository",
+    summary: "Walkthroughs of the Bandit wargame that explain each method and leave the passwords out.",
+    stack: ["Linux", "SSH", "Bash"],
+    links: { repo: `${GH}/bandit-practice` },
+  },
+];
+
+export const featuredTools = ["sentrix", "bola-probe", "secheaders"];
+
+export const getProject = (slug: string) => projects.find((p) => p.slug === slug);
+
+/** Projects with enough public material for a full detail page. */
+export const documented = (p: Project) => p.evidence === "repository" && (p.kind === "tool" || !p.links.report);
