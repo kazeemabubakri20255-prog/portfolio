@@ -1,3 +1,10 @@
-# Static site, no build step.
 [build]
-  publish = "."
+  command = "npm run build"
+  publish = "out"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"
+
+# Security headers, including a per-page Content-Security-Policy, are generated at build time
+# into out/_headers by scripts/csp-headers.mjs.
