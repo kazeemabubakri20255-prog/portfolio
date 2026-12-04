@@ -1,0 +1,55 @@
+.hero { padding: clamp(40px, 7vw, 96px) 0 clamp(56px, 8vw, 112px); border-bottom: 1px solid var(--line); }
+.heroGrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr); gap: clamp(40px, 5vw, 72px); align-items: center; }
+
+.intro { display: grid; gap: 22px; justify-items: start; }
+.who { font-size: var(--t-sm); color: var(--text-2); }
+.intro h1 {
+  font-size: var(--t-3xl);
+  font-weight: 720;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  max-width: 12ch;
+}
+.lede { font-size: var(--t-lg); line-height: 1.5; color: var(--text-2); max-width: 46ch; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.links { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: var(--t-sm); }
+.links a { color: var(--text-2); overflow-wrap: anywhere; }
+.links a:hover { color: var(--text); }
+
+.list { border-bottom: 1px solid var(--line); }
+
+.bola { background: var(--bg-raised); }
+.bolaGrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px 64px; align-items: center; }
+.bolaGrid h2 { font-size: var(--t-2xl); letter-spacing: -0.025em; max-width: 16ch; }
+.bolaGrid p { color: var(--text-2); margin: 16px 0 24px; max-width: 52ch; }
+.diff {
+  margin: 0;
+  padding: 18px 0;
+  overflow-x: auto;
+  background: var(--bg-sunken);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: 0.8rem;
+  line-height: 1.9;
+}
+.diff span { display: block; padding: 0 20px; }
+.ctx { color: var(--text-3); }
+.add { color: var(--allow); background: color-mix(in srgb, var(--allow) 9%, transparent); }
+
+.record { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 20px 40px; }
+.record h2 { font-size: var(--t-xl); }
+.record ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+.record li { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 4px 24px; }
+.record li strong { display: block; font-weight: 600; }
+.record > p { grid-column: 2; }
+.recDate { color: var(--text-3); font-size: var(--t-sm); padding-top: 2px; }
+.recNote { display: block; color: var(--text-2); font-size: var(--t-sm); }
+
+@media (max-width: 980px) {
+  .heroGrid, .bolaGrid { grid-template-columns: minmax(0, 1fr); }
+  .intro h1 { max-width: 14ch; }
+}
+@media (max-width: 680px) {
+  .record, .record li { grid-template-columns: minmax(0, 1fr); }
+  .record > p { grid-column: auto; }
+}

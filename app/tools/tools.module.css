@@ -1,0 +1,16 @@
+.list { border-bottom: 1px solid var(--line); }
+
+.groups { margin: 0; display: grid; }
+.groups > div {
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr);
+  gap: 10px 40px;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+.groups dt { color: var(--text-2); font-size: var(--t-sm); padding-top: 3px; }
+.groups dd { margin: 0; }
+
+@media (max-width: 680px) {
+  .groups > div { grid-template-columns: minmax(0, 1fr); }
+}
