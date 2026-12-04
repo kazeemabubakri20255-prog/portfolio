@@ -69,7 +69,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <p>
               {site.name}, {site.location}. Every finding on this site came from an authorized lab or a passive
               check reported to its owner. The site is static, ships no third-party code and grades A on{" "}
-              <a href="https://secheaders.netlify.app/?url=kazeemabubakri.netlify.app">secheaders</a>.
+              <a href="https://secheaders.netlify.app/?url=kazeem-abubakri.netlify.app">secheaders</a>.
             </p>
             <nav aria-label="Footer">
               {nav.map((n) => (

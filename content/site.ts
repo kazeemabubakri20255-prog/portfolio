@@ -2,7 +2,7 @@
 
 export const site = {
   name: "Kazeem Abubakri",
-  url: "https://kazeemabubakri.netlify.app",
+  url: "https://kazeem-abubakri.netlify.app",
   role: "Application and API security",
   headline: "Finding where software trusts too much.",
   intro:
