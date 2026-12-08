@@ -145,7 +145,7 @@ export const projects: Project[] = [
     tagline: "API authorization tester",
     categories: ["security-tools", "application-security"],
     year: "2026",
-    status: "v0.1.0, tested in CI",
+    status: "v0.2.0, tested in CI",
     evidence: "repository",
     summary:
       "A command-line tool that tests an API for broken object-level authorization by requesting each object as its owner and as every other identity, then comparing the responses.",
@@ -154,15 +154,15 @@ export const projects: Project[] = [
     whyItMatters:
       "Broken object-level authorization is first on the OWASP API Security Top 10 (2023). It can't be found without knowing who owns what, which is exactly the information bola-probe is given.",
     architecture: {
-      text: `config.yaml ──► loader ──► scanner ──► comparator ──► report (table / JSON)
+      text: `config.yaml ──► loader ──► scanner ──► comparator ──► report (table / JSON / SARIF)
    identities        ${"${ENV}"} tokens   owner baseline,    JSON normalised,
    objects + owners                 then every other    volatile fields
                                     identity            ignored`,
       components: [
         { name: "loader", role: "Validates the YAML config; tokens come from ${ENV} references so they're never committed." },
         { name: "scanner", role: "Sends each request as the owner, then as every other identity. Cookies go per request, so identities never share a jar." },
-        { name: "comparator", role: "Normalises JSON, drops ignore_fields, and measures similarity against the owner's response." },
-        { name: "report", role: "Terminal table or JSON, with exit codes so it can gate a CI pipeline." },
+        { name: "comparator", role: "Looks for owner-only markers first, then normalises JSON, drops ignore_fields and measures similarity against the owner's response. Every verdict records why." },
+        { name: "report", role: "Terminal table, JSON or SARIF for GitHub code scanning, with exit codes so it can gate a CI pipeline." },
       ],
     },
     stack: ["Python", "httpx", "PyYAML", "pytest", "Ruff", "GitHub Actions"],
@@ -170,25 +170,26 @@ export const projects: Project[] = [
       { title: "Read-only by default", body: "POST, PUT, PATCH and DELETE can change other users' data, so a config using them is rejected unless --allow-unsafe-methods is passed." },
       { title: "A verdict for 'look at this'", body: "Many APIs answer forbidden requests with 200 and an error body. Calling those vulnerable creates false positives; calling them enforced hides partial leaks. They become review." },
       { title: "Redirects are not followed", body: "A 302 to a login page is a refusal, not a leak." },
+      { title: "Markers beat similarity", body: "An object can list values only its owner should see. Finding one in another identity's response is direct evidence of a leak, even when the body is shaped differently. A marker missing from the owner's own response makes the result no-baseline, so a typo can't hide leaks." },
     ],
     security: ["Tokens are read from the environment, never from the config file.", "A delay between requests and an authorized-use notice on every run."],
     limitations: [
       "Tests only the objects and identities it is given; it doesn't discover endpoints or guess IDs.",
-      "Similarity is textual, so the same object in a different shape may land in review rather than vulnerable.",
+      "Without a marker, similarity is textual, so the same object in a different shape may land in review rather than vulnerable.",
     ],
     demo: {
       type: "output",
       lang: "plaintext",
       caption: "Real output against the bundled demo API in its vulnerable mode.",
-      code: `VERDICT     REQUEST               OWNER  AS         STATUS      SIMILARITY
-vulnerable  GET /api/orders/1001  alice  bob        200 -> 200  1.00
-vulnerable  GET /api/orders/1002  bob    alice      200 -> 200  1.00
-enforced    GET /api/orders/1001  alice  anonymous  200 -> 401  -
-enforced    GET /api/orders/1002  bob    anonymous  200 -> 401  -
-enforced    GET /api/users/alice  alice  bob        200 -> 403  -
-enforced    GET /api/users/alice  alice  anonymous  200 -> 401  -
-enforced    GET /api/users/bob    bob    alice      200 -> 403  -
-enforced    GET /api/users/bob    bob    anonymous  200 -> 401  -
+      code: `VERDICT     REQUEST               OWNER  AS         STATUS      WHY
+vulnerable  GET /api/orders/1001  alice  bob        200 -> 200  marker '12 Akoka Rd' in response
+vulnerable  GET /api/orders/1002  bob    alice      200 -> 200  marker '4 Yaba St' in response
+enforced    GET /api/orders/1001  alice  anonymous  200 -> 401  status 401
+enforced    GET /api/orders/1002  bob    anonymous  200 -> 401  status 401
+enforced    GET /api/users/alice  alice  bob        200 -> 403  status 403
+enforced    GET /api/users/alice  alice  anonymous  200 -> 401  status 401
+enforced    GET /api/users/bob    bob    alice      200 -> 403  status 403
+enforced    GET /api/users/bob    bob    anonymous  200 -> 401  status 401
 
 vulnerable: 2  review: 0  no-baseline: 0  enforced: 6`,
     },
@@ -227,9 +228,10 @@ vulnerable: 2  review: 0  no-baseline: 0  enforced: 6`,
       { title: "Every resolved address must be public", body: "A hostname is refused if any of its DNS records is private, which stops mixed public/private answers." },
       { title: "Untrusted values are never HTML", body: "Header values come from arbitrary sites, so the page writes them with textContent only." },
       { title: "It passes its own audit", body: "The site ships a strict CSP with no inline script or style, and a test asserts it grades A on its own checks." },
+      { title: "CSP graded by what scripts can do", body: "Since v0.2.0 the CSP check reads the effective script-src and object-src, as browsers do. Inline scripts without a hash or nonce, unsafe-eval and wildcard script hosts warn; inline styles, which can't run code, don't." },
     ],
     security: ["No body is downloaded; requests time out after 8 seconds.", "Shared fixtures make the CLI and the website grade a site identically."],
-    limitations: ["Presence and shape of headers are graded, not whether a CSP is tight enough for a particular app.", "No per-visitor rate limiting beyond the hosting platform's own."],
+    limitations: ["The CSP check covers scripts and objects. It doesn't judge whether every other directive is tight enough for a particular app.", "No per-visitor rate limiting beyond the hosting platform's own."],
     demo: {
       type: "image",
       src: "/images/secheaders-web.png",
