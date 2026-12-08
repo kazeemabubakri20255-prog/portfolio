@@ -2,7 +2,7 @@
 
 Source for my portfolio: application and API security tools, assessment reports and writing.
 
-The site is a static export of a Next.js app. It ships no third-party scripts, no analytics and no cookies, and every page gets its own hash-based Content-Security-Policy without `unsafe-inline`.
+The site is a static export of a Next.js app. It has no analytics and no cookies, and every page gets its own Content-Security-Policy in which scripts are allowed only by hash.
 
 ## Run it
 
@@ -46,6 +46,8 @@ public/              CV, Open Graph image, favicon, screenshots
 ## Security headers
 
 `scripts/csp-headers.mjs` runs after `next build`. Next.js inlines small scripts into each page, so instead of allowing `unsafe-inline` the script hashes them and writes a `Content-Security-Policy` for each path into `out/_headers`. The policy is never set in the catch-all rule, because Netlify joins same-name headers from overlapping rules into one value, which browsers treat as several policies. The build fails if any page contains an inline `style` attribute.
+
+Netlify's free plan injects a badge into every page, so the policy also allows that badge's one inline script by hash, inline CSS and a form to app.netlify.com. [`scripts/netlify-badge.md`](scripts/netlify-badge.md) explains each allowance and what to do if Netlify changes the badge. A weekly workflow (`.github/workflows/live-csp.yml`) loads the live site in Chromium and fails on any CSP violation.
 
 ## Deploy
 
