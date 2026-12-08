@@ -15,15 +15,23 @@ import { join, relative, sep } from "node:path";
 
 const OUT = "out";
 
+// Netlify injects a badge into every page on its free plan (/.netlify/scripts/hud). The badge
+// builds a srcdoc iframe, which inherits this page's policy, so it needs three allowances:
+//   - its one inline <script>, allowed by hash (pinned below; see scripts/netlify-badge.md);
+//   - inline <style>, because its CSS embeds the viewport size and so has no stable hash;
+//   - form-action to app.netlify.com, for the badge's "build a site" prompt.
+// Scripts stay hash-only. Inline CSS cannot execute code.
+export const NETLIFY_BADGE_SCRIPT = "sha256-BkKP2XO6WOEc3kXOiLr2ZoY83hamalKjPY9xBcbXVuw=";
+
 const base = [
   "default-src 'none'",
-  "style-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",
   "connect-src 'self'",
   "manifest-src 'self'",
   "base-uri 'none'",
-  "form-action 'none'",
+  "form-action https://app.netlify.com",
   "object-src 'none'",
 ];
 
@@ -59,7 +67,7 @@ const inlineScripts = (html) => {
 const policy = (hashes, { meta = false } = {}) =>
   [
     ...base,
-    `script-src 'self' ${hashes.map((h) => `'${h}'`).join(" ")}`.trim(),
+    `script-src 'self' '${NETLIFY_BADGE_SCRIPT}' ${hashes.map((h) => `'${h}'`).join(" ")}`.trim(),
     // frame-ancestors is ignored in <meta>; X-Frame-Options covers that case.
     ...(meta ? [] : ["frame-ancestors 'none'", "upgrade-insecure-requests"]),
   ].join("; ");
@@ -73,7 +81,7 @@ for (const file of walk(OUT).filter((f) => f.endsWith(".html"))) {
   const hashes = [...new Set(inlineScripts(html).map((s) => `sha256-${createHash("sha256").update(s).digest("base64")}`))];
 
   if (/\bstyle\s*=\s*"/i.test(html.replace(/<script\b[\s\S]*?<\/script>/gi, ""))) {
-    console.error(`csp-headers: ${rel} contains an inline style attribute, which style-src 'self' would block.`);
+    console.error(`csp-headers: ${rel} contains an inline style attribute. Keep styles in CSS files: the site's own markup never needs them.`);
     process.exit(1);
   }
 
