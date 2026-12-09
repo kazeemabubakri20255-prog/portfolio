@@ -145,7 +145,7 @@ export const projects: Project[] = [
     tagline: "API authorization tester",
     categories: ["security-tools", "application-security"],
     year: "2026",
-    status: "v0.2.0, tested in CI",
+    status: "v0.3.0, tested in CI",
     evidence: "repository",
     summary:
       "A command-line tool that tests an API for broken object-level authorization by requesting each object as its owner and as every other identity, then comparing the responses.",
@@ -162,7 +162,7 @@ export const projects: Project[] = [
         { name: "loader", role: "Validates the YAML config; tokens come from ${ENV} references so they're never committed." },
         { name: "scanner", role: "Sends each request as the owner, then as every other identity. Cookies go per request, so identities never share a jar." },
         { name: "comparator", role: "Looks for owner-only markers first, then normalises JSON, drops ignore_fields and measures similarity against the owner's response. Every verdict records why." },
-        { name: "report", role: "Terminal table, JSON or SARIF for GitHub code scanning, with exit codes so it can gate a CI pipeline." },
+        { name: "report", role: "Terminal table, JSON, SARIF for GitHub code scanning, or Markdown report drafts with credentials redacted. Exit codes let it gate a CI pipeline." },
       ],
     },
     stack: ["Python", "httpx", "PyYAML", "pytest", "Ruff", "GitHub Actions"],
@@ -279,6 +279,45 @@ vulnerable: 2  review: 0  no-baseline: 0  enforced: 6`,
     summary: "AI threat detection service built with TypeScript and Express on 0G Compute and Storage for the 0G Labs Zero Cup hackathon.",
     stack: ["TypeScript", "Express", "0G Compute", "0G Storage"],
     links: {},
+  },
+  {
+    slug: "scope-check",
+    name: "scope-check",
+    kind: "tool",
+    tagline: "Bug bounty scope checker",
+    categories: ["security-tools", "application-security"],
+    year: "2026",
+    status: "v0.1.0, tested in CI",
+    evidence: "repository",
+    summary:
+      "Reads a bug bounty program's scope (HackerOne's CSV or a plain list) and marks each URL, host or IP in scope, out of scope or not listed, naming the entry that decided it.",
+    problem:
+      "Testing an asset outside a program's scope breaks its rules. Scope lists mix wildcards, carve-outs, path-limited entries and IP ranges, and they're easy to misread at the end of a long recon list.",
+    whyItMatters:
+      "The check belongs before the first request, and in the pipeline: recon output can be filtered so out-of-scope hosts never reach a scanner.",
+    stack: ["Python", "pytest", "Ruff", "GitHub Actions"],
+    decisions: [
+      { title: "Exclusions always win", body: "An out-of-scope entry is a carve-out, so a target matching both an inclusion and an exclusion is out, whatever order they're listed in." },
+      { title: "A wildcard doesn't cover the apex", body: "Programs differ on whether *.example.com includes example.com, so the apex has to be listed on its own." },
+      { title: "No DNS", body: "Hostnames are never resolved to match an IP range: being hosted inside a listed range doesn't put a domain in scope. The tool never contacts a target." },
+      { title: "Paths match whole segments", body: "An entry for /v2 covers /v2/users but not /v20." },
+    ],
+    limitations: [
+      "It checks scope lists only. It doesn't read a program's policy, so allowed test types, excluded vulnerability classes and rate limits still have to be read by hand.",
+      "Assets that aren't URLs (mobile apps, source code, free-text entries) are listed for manual checking, never matched.",
+    ],
+    demo: {
+      type: "output",
+      lang: "plaintext",
+      caption: "Real output against the example scope in the repository.",
+      code: `$ scope-check -s examples/scope.csv https://app.example.com/login shop.legacy.example.com \\
+    https://api.example.org/v1/users 203.0.113.5
+in-scope     https://app.example.com/login  (in-scope entry *.example.com) [bounty, max critical]
+out-of-scope shop.legacy.example.com  (out-of-scope entry *.legacy.example.com)
+not-listed   https://api.example.org/v1/users  (matches no scope entry)
+in-scope     203.0.113.5  (in-scope entry 203.0.113.0/28) [no bounty, max medium]`,
+    },
+    links: { repo: `${GH}/scope-check` },
   },
   {
     slug: "wifi-scanner-logger",
