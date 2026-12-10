@@ -1,4 +1,5 @@
 [build]
+  ignore = "git log -1 --format=%B $COMMIT_REF | grep -qF '[deploy]' && exit 1 || exit 0"
   command = "npm run build"
   publish = "out"
 
@@ -8,3 +9,7 @@
 
 # Security headers, including a per-page Content-Security-Policy, are generated at build time
 # into out/_headers by scripts/csp-headers.mjs.
+
+# Netlify's free plan charges credits for every production deploy, so most commits shouldn't
+# deploy. A commit deploys only when its message contains [deploy]. (The ignore command exits 0
+# to skip the build, 1 to run it.)

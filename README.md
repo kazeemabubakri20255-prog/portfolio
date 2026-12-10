@@ -53,6 +53,8 @@ Netlify's free plan injects a badge into every page, so the policy also allows t
 
 On Netlify, import this repository. `netlify.toml` sets the build command (`npm run build`) and publish directory (`out`), so no settings need changing.
 
+Netlify's free plan charges credits for every production deploy, so a push only deploys when its commit message contains `[deploy]`, for example `content: new article [deploy]`. Every other push is skipped by Netlify. The `Build` workflow on GitHub still builds and type-checks every push.
+
 ## Content rules
 
 Every finding comes from an authorized lab or a passive check reported to the system's owner. Severities are my own judgement unless a report gives a CVSS vector. Items without public source are labelled as such.
