@@ -281,6 +281,35 @@ vulnerable: 2  review: 0  no-baseline: 0  enforced: 6`,
     links: {},
   },
   {
+    slug: "ledgerline",
+    name: "Ledgerline",
+    kind: "lab",
+    tagline: "Vulnerable API lab for the OWASP API Top 10",
+    categories: ["application-security", "labs", "backend-engineering"],
+    year: "2026",
+    status: "v0.1.0, tested in CI",
+    evidence: "repository",
+    summary:
+      "A fictional wallet API with one challenge for each OWASP API Security Top 10 (2023) risk, and a secure mode that closes every one of them in the same codebase.",
+    problem:
+      "Practice APIs teach how to break things but rarely show the fix beside the flaw, or prove the fix holds.",
+    whyItMatters:
+      "Seeing the vulnerable and fixed versions of the same handler side by side is how the difference between authentication and authorization, or between trusting and verifying a webhook, becomes concrete.",
+    stack: ["Python", "FastAPI", "SQLite", "PyJWT", "Docker", "pytest", "GitHub Actions"],
+    decisions: [
+      { title: "One codebase, two modes", body: "Each fix sits next to the flaw it closes behind settings.vulnerable, with a comment naming the risk, so searching for API7 finds both halves." },
+      { title: "Exploits are tests", body: "Every exploit runs against both modes in CI: it must succeed against vulnerable and be refused by secure. A Docker job also starts both containers and exploits them over real HTTP." },
+      { title: "Flags from a seed", body: "Flags are HMACs of a per-install seed, so they can be checked without a stored list and differ between installs." },
+      { title: "Safe by default", body: "It binds to 127.0.0.1, compose publishes both modes on localhost only, and the container runs as a non-root user." },
+    ],
+    limitations: [
+      "Each challenge shows one realistic form of its risk, not every variant.",
+      "Secure mode fixes what the challenges exercise; it isn't a complete hardening guide.",
+      "The SSRF fix checks resolved addresses but doesn't pin them for the connection, so DNS rebinding is out of scope.",
+    ],
+    links: { repo: `${GH}/ledgerline` },
+  },
+  {
     slug: "scope-check",
     name: "scope-check",
     kind: "tool",
