@@ -40,6 +40,7 @@ export const community = [
 ];
 
 export const training: { title: string; detail: string; status: string }[] = [
+  { title: "Offensive Security Foundations (OSF), Cohort 1", detail: "Exploit Forge Academy, certificate no. 10102331", status: "Completed December 2026" },
   { title: "PortSwigger Web Security Academy, server-side path", detail: "All 52 labs, including all 12 access control labs", status: "Completed October 2026" },
   { title: "Ethical Hacking Bootcamp, Cohort 3", detail: "CyberProwess", status: "Certified October 2026" },
   { title: "C3SA Certified Cyber Security Analyst", detail: "CyberWarfare Labs", status: "2026" },
@@ -47,7 +48,6 @@ export const training: { title: string; detail: string; status: string }[] = [
   { title: "Cyber Kill Chain and Network Fundamentals exams", detail: "Hackviser", status: "Passed October 2026" },
   { title: "Networking course", detail: "Cisco Networking Academy", status: "Completed" },
   { title: "Pre Security and Cyber Security 101 paths", detail: "TryHackMe", status: "Completed" },
-  { title: "Offensive Security Foundations, Cohort 1", detail: "Exploit Forge Academy", status: "Enrolled" },
   { title: "Jr Penetration Tester path", detail: "TryHackMe", status: "In progress" },
   { title: "Ethical Hacking", detail: "Cisco Networking Academy", status: "In progress" },
   { title: "Certified in Cybersecurity (CC)", detail: "ISC2", status: "Planned, December 2026" },
