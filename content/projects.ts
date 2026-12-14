@@ -290,19 +290,19 @@ vulnerable: 2  review: 0  no-baseline: 0  enforced: 6`,
     status: "v0.1.0, tested in CI",
     evidence: "repository",
     summary:
-      "Takes Nmap and Nuclei output, merges findings that several tools reported, maps them to MITRE ATT&CK and writes one HTML or Markdown report with a blue-team detection section for every finding.",
+      "Takes Nmap, Nuclei and Burp Suite output, merges findings that several tools reported, maps them to MITRE ATT&CK and writes one HTML or Markdown report with a blue-team detection section for every finding.",
     problem:
       "After an engagement, testers stitch scanner output together by hand: the same issue reported twice in different words, CVE details looked up again, the same remediation advice rewritten.",
     whyItMatters:
       "A report that also says how a SOC would detect each issue is useful to both sides of the engagement: the team that fixes it and the team that watches for it.",
     architecture: {
-      text: `nmap.xml ─┐
-            ├─▶ Go engine ──▶ findings.json ──▶ Python layer ──▶ report.html / .md
-nuclei.json ┘   ingest         (versioned         enrich, ATT&CK,
+      text: `nmap.xml ──┐
+nuclei.json ├─▶ Go engine ──▶ findings.json ──▶ Python layer ──▶ report.html / .md
+burp.xml ───┘   ingest         (versioned         enrich, ATT&CK,
                 normalise       JSON schema)       detection KB, render
                 deduplicate`,
       components: [
-        { name: "Go engine", role: "Parses Nmap XML and Nuclei JSON, normalises them to one finding shape and merges duplicates. Ships as a single static binary." },
+        { name: "Go engine", role: "Parses Nmap XML, Nuclei JSON and Burp Suite issue XML, normalises them to one finding shape and merges duplicates. Ships as a single static binary." },
         { name: "JSON schema", role: "The only contract between the two halves, so each side can be built and tested on its own." },
         { name: "Python layer", role: "Adds ATT&CK techniques and severity from curated, versioned data files, then renders the report with Jinja2." },
       ],
@@ -312,11 +312,11 @@ nuclei.json ┘   ingest         (versioned         enrich, ATT&CK,
       { title: "Dedupe is precise, not aggressive", body: "Findings merge only when they share a host and either a CVE or the identical check, so two different issues on one port are never collapsed into one." },
       { title: "Hosts are canonicalised", body: "A box one tool calls web.example.com and another calls 10.10.10.5 is shown as one host, using the hostname-to-IP links captured during the scan." },
       { title: "Deterministic enrichment", body: "ATT&CK mappings and detection guidance come from curated, versioned data files, not from a model guessing CVE numbers at report time." },
-      { title: "Scan text is untrusted", body: "Hostnames and banners are escaped in the HTML report, so a crafted banner can't inject markup." },
+      { title: "Scan text is untrusted", body: "Hostnames and banners are escaped in the HTML report, so a crafted banner can't inject markup. Burp exports are parsed without resolving external entities, and their request and response bodies, which often hold session tokens, are never read." },
     ],
     limitations: [
-      "Reads Nmap XML and Nuclei JSON today. Burp Suite XML, live CVSS/EPSS lookups and SARIF export are on the roadmap.",
-      "The knowledge base has 6 curated entries. Findings that match none of them get general guidance rather than specific detection advice.",
+      "Reads Nmap, Nuclei and Burp Suite output. Live CVSS/EPSS lookups and SARIF export are on the roadmap.",
+      "The knowledge base has 10 curated entries. Findings that match none of them get general guidance rather than specific detection advice.",
     ],
     demo: {
       type: "image",
