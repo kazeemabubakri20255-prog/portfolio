@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import Link from "next/link";
 
 import { SiteHeader } from "@/components/SiteHeader";
+import { Reveal } from "@/components/motion/Reveal";
 import { nav, site } from "@/content/site";
 
 import "./globals.css";
@@ -42,7 +43,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-export const viewport: Viewport = { themeColor: "#121417", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#0f1114", colorScheme: "dark" };
 
 const personLd = {
   "@context": "https://schema.org",
@@ -80,6 +81,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </nav>
           </div>
         </footer>
+        <Reveal />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personLd) }} />
       </body>
     </html>

@@ -7,6 +7,34 @@
   border-top: 1px solid var(--line);
 }
 
+/* Hover: a scan passes over the row and the edge lights, like a check running against it. */
+.row::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -2px;
+  width: 2px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.35s var(--ease);
+}
+.row::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 9%, transparent) 50%, transparent);
+  background-size: 35% 100%;
+  background-repeat: no-repeat;
+  background-position: -60% 0;
+  opacity: 0;
+}
+.row:hover::before, .row:focus-within::before { transform: scaleY(1); }
+.row:hover::after { opacity: 1; animation: scan 0.9s var(--ease) both; }
+@keyframes scan { from { background-position: -60% 0; } to { background-position: 160% 0; } }
+.row:hover :global(.status)::before { animation: pulse 1.2s var(--ease) infinite; }
+@keyframes pulse { 50% { transform: scale(1.5); opacity: 0.6; } }
+
 .main { display: grid; gap: 6px; min-width: 0; }
 .main h3 { font-size: var(--t-lg); }
 .main h3 a { color: var(--text); text-decoration: none; }

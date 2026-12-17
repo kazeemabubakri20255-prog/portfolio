@@ -23,3 +23,15 @@ export function SeverityList({ s, className }: { s: Severity; className?: string
 }
 
 export const totalFindings = (s: Severity) => order.reduce((n, k) => n + s[k], 0);
+
+/** One square per finding, coloured by severity: the report's results at a glance. Decorative; the list carries the text. */
+export function FindingGrid({ s }: { s: Severity }) {
+  const cells = order.flatMap((k) => Array.from({ length: s[k] }, () => k));
+  return (
+    <span className="finding-grid" aria-hidden="true">
+      {cells.map((k, i) => (
+        <i key={i} data-sev={k} />
+      ))}
+    </span>
+  );
+}

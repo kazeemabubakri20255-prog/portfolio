@@ -1,0 +1,27 @@
+.field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  /* Quiet behind the words, fully visible where the boundary is. */
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.55) 35%, #000 60%),
+    linear-gradient(180deg, transparent 0%, #000 12%, #000 80%, transparent 100%);
+  mask-composite: intersect;
+  opacity: 0;
+  animation: field-in 1.2s 0.2s var(--ease) forwards;
+}
+
+@keyframes field-in { to { opacity: 0.9; } }
+
+@media (max-width: 980px) {
+  .field {
+    mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.5) 20%, rgba(0, 0, 0, 0.5) 85%, transparent 100%);
+  }
+  @keyframes field-in { to { opacity: 0.55; } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field { opacity: 0.6; }
+}

@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import styles from "./TrustLedger.module.css";
 
@@ -46,17 +49,67 @@ const rows = [
   },
 ];
 
+type RowState = "wait" | "send" | "done";
+const SEND_MS = 720;
+const GAP_MS = 260;
+
+// The page's one orchestrated moment: the requests are replayed one by one. Each is sent, checked, and its
+// real outcome struck in. All text is in the DOM from the start; the replay only reveals it.
 export function TrustLedger() {
+  const [states, setStates] = useState<RowState[]>(() => rows.map(() => "done"));
+  const [live, setLive] = useState(false);
+  const [running, setRunning] = useState(false);
+  const timers = useRef<number[]>([]);
+
+  const play = useCallback(() => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+    setLive(true);
+    setRunning(true);
+    setStates(rows.map(() => "wait"));
+    let t = 350;
+    rows.forEach((_, i) => {
+      timers.current.push(window.setTimeout(() => setStates((s) => s.map((v, j) => (j === i ? "send" : v))), t));
+      t += SEND_MS;
+      timers.current.push(window.setTimeout(() => setStates((s) => s.map((v, j) => (j === i ? "done" : v))), t));
+      t += GAP_MS;
+    });
+    timers.current.push(window.setTimeout(() => setRunning(false), t));
+  }, []);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    play();
+    const pending = timers.current;
+    return () => pending.forEach(clearTimeout);
+  }, [play]);
+
+  const done = states.filter((s) => s === "done").length;
+
   return (
-    <figure className={styles.ledger}>
+    <figure className={styles.ledger} data-live={live || undefined}>
+      <div className={styles.bar}>
+        <span className={styles.lights} aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </span>
+        <span className={styles.title}>replay · authorized labs</span>
+        <span className={styles.progress} aria-hidden="true">
+          {running ? `${done}/${rows.length}` : `${rows.length}/${rows.length} trusted too much`}
+        </span>
+        <button type="button" className={styles.replay} onClick={play} disabled={running}>
+          Replay
+        </button>
+      </div>
       <div className={styles.head} aria-hidden="true">
         <span>request</span>
         <span>should</span>
         <span>did</span>
       </div>
       <ol className={styles.rows}>
-        {rows.map((r) => (
-          <li key={r.req} className={styles.row}>
+        {rows.map((r, i) => (
+          <li key={r.req} className={styles.row} data-state={states[i]}>
             <Link href={r.href} className={styles.link}>
               <span className={styles.req}>
                 <code>{r.req}</code>
@@ -66,11 +119,14 @@ export function TrustLedger() {
               </span>
               <span className={styles.should}>
                 <span className="visually-hidden">Should return </span>
-                {r.should}
+                <span className={styles.checking} aria-hidden="true">
+                  checking
+                </span>
+                <span className={styles.val}>{r.should}</span>
               </span>
               <span className={styles.did}>
                 <span className="visually-hidden">Actually returned </span>
-                {r.did}
+                <span className={styles.val}>{r.did}</span>
               </span>
             </Link>
           </li>
