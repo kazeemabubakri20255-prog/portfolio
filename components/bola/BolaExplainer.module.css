@@ -1,6 +1,6 @@
 .root {
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 0;
   background: var(--bg-raised);
   padding: clamp(16px, 3vw, 28px);
   display: grid;
@@ -119,12 +119,12 @@
 .line[data-hl="true"][data-tone="ok"] { background: color-mix(in srgb, var(--allow) 12%, transparent); border-left-color: var(--allow); }
 .line[data-hl="true"][data-tone="warn"] { background: color-mix(in srgb, var(--high) 12%, transparent); border-left-color: var(--high); }
 .ln { display: inline-block; width: 2.6em; padding-right: 1em; text-align: right; color: var(--text-3); user-select: none; }
-.kw { color: #c3a6e0; }
-.fn { color: #8fc5e8; }
-.str { color: #a8d1a0; }
-.cm { color: #7d8791; font-style: italic; }
-.num { color: #e4bd86; }
-.dec { color: #e4bd86; }
+.kw { color: #6a2f8a; }
+.fn { color: #1f4e8c; }
+.str { color: #2e6a3b; }
+.cm { color: #77756c; font-style: italic; }
+.num { color: #a5520c; }
+.dec { color: #a5520c; }
 
 @media (max-width: 900px) {
   .controls, .stage, .panes { grid-template-columns: minmax(0, 1fr); }

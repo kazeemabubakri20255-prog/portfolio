@@ -18,11 +18,22 @@ const sans = localFont({
 });
 
 const mono = localFont({
-  src: "./fonts/martian-mono.woff2",
+  src: [
+    { path: "./fonts/ibm-plex-mono-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/ibm-plex-mono-500.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/ibm-plex-mono-600.woff2", weight: "600", style: "normal" },
+  ],
   variable: "--font-mono",
-  weight: "100 800",
   display: "swap",
-  declarations: [{ prop: "font-stretch", value: "75% 112.5%" }],
+});
+
+const serif = localFont({
+  src: [
+    { path: "./fonts/instrument-serif.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/instrument-serif-italic.woff2", weight: "400", style: "italic" },
+  ],
+  variable: "--font-serif",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -43,7 +54,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-export const viewport: Viewport = { themeColor: "#0f1114", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#ecebe4", colorScheme: "light" };
 
 const personLd = {
   "@context": "https://schema.org",
@@ -60,7 +71,7 @@ const personLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+    <html lang="en" className={`${sans.variable} ${mono.variable} ${serif.variable}`}>
       <body>
         <a className="skip-link" href="#main">Skip to content</a>
         <SiteHeader />

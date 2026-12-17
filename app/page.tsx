@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ProjectRow } from "@/components/ProjectRow";
 import { FindingGrid, SeverityList, totalFindings } from "@/components/Severity";
 import { TrustLedger } from "@/components/TrustLedger";
-import { TrustField } from "@/components/motion/TrustField";
 import { featuredTools, getProject } from "@/content/projects";
 import { recognition } from "@/content/record";
 import { site } from "@/content/site";
@@ -15,23 +14,30 @@ export default function Home() {
   const tools = featuredTools.map((s) => getProject(s)!);
   const reports = getReports();
   const articles = getArticles();
+  const findings = reports.reduce((n, r) => n + totalFindings(r.meta.severity), 0);
+  // "Finding where software trusts too much." → the last two words go in red.
+  const words = site.headline.split(" ");
+  const lead = words.slice(0, -2).join(" ");
+  const tail = words.slice(-2).join(" ");
 
   return (
     <>
       <section className={styles.hero}>
-        <TrustField />
         <div className={`wrap ${styles.heroGrid}`}>
           <div className={styles.intro}>
-            <p className={styles.who}>
-              <span className={styles.prompt} aria-hidden="true">
-                kazeem@lagos:~$ whoami
-              </span>
-              <span className={styles.whoText}>
-                {site.name}, application and API security, {site.location}
-                <span className={styles.caret} aria-hidden="true" />
-              </span>
-            </p>
-            <h1>{site.headline}</h1>
+            <dl className={styles.file}>
+              <dt>File</dt>
+              <dd>KA-2026 · {site.role}</dd>
+              <dt>Subject</dt>
+              <dd>Where authorization fails</dd>
+              <dt>Based</dt>
+              <dd>{site.location}</dd>
+              <dt>Status</dt>
+              <dd className={styles.open}>{site.availability}</dd>
+            </dl>
+            <h1>
+              {lead} <em>{tail}</em>
+            </h1>
             <p className={styles.lede}>{site.intro}</p>
             <div className={styles.actions}>
               <Link className="btn" href="/research/">
@@ -41,7 +47,6 @@ export default function Home() {
                 CV <span className="meta">PDF</span>
               </a>
             </div>
-            <p className={styles.avail}>{site.availability}</p>
             <p className={styles.links}>
               <a href={site.github}>GitHub</a>
               <a href={site.linkedin}>LinkedIn</a>
@@ -50,6 +55,30 @@ export default function Home() {
           </div>
           <TrustLedger />
         </div>
+        <nav className={`wrap ${styles.index}`} aria-label="Sections">
+          <Link href="/tools/" data-reveal>
+            <span className={styles.ixN}>§ 1</span>
+            <span className={styles.ixT}>Tools</span>
+            <span className={styles.ixC}>{tools.map((t) => t.name).join(" · ")}</span>
+          </Link>
+          <Link href="/research/" data-reveal>
+            <span className={styles.ixN}>§ 2</span>
+            <span className={styles.ixT}>Assessments</span>
+            <span className={styles.ixC}>
+              {reports.length} reports · {findings} findings
+            </span>
+          </Link>
+          <Link href="/bola/" data-reveal>
+            <span className={styles.ixN}>§ 3</span>
+            <span className={styles.ixT}>The bug</span>
+            <span className={styles.ixC}>Logged in is not allowed</span>
+          </Link>
+          <Link href="/writing/" data-reveal>
+            <span className={styles.ixN}>§ 4</span>
+            <span className={styles.ixT}>Writing</span>
+            <span className={styles.ixC}>{articles.length} articles</span>
+          </Link>
+        </nav>
       </section>
 
       <section className="section">
@@ -57,7 +86,7 @@ export default function Home() {
           <div className="section-head" data-reveal>
             <div className="section-title">
               <span className="kicker" data-scramble aria-hidden="true">
-                01 / Tools
+                § 1 / Tools
               </span>
               <h2>Tools I built</h2>
             </div>
@@ -79,7 +108,7 @@ export default function Home() {
           <div className="section-head" data-reveal>
             <div className="section-title">
               <span className="kicker" data-scramble aria-hidden="true">
-                02 / Assessments
+                § 2 / Assessments
               </span>
               <h2>Assessments</h2>
             </div>
@@ -111,7 +140,7 @@ export default function Home() {
         <div className={`wrap ${styles.bolaGrid}`} data-reveal>
           <div>
             <span className="kicker" data-scramble aria-hidden="true">
-              03 / The bug
+              § 3 / The bug
             </span>
             <h2>Logged in is not the same as allowed</h2>
             <p>
@@ -155,7 +184,7 @@ export default function Home() {
           <div className="section-head" data-reveal>
             <div className="section-title">
               <span className="kicker" data-scramble aria-hidden="true">
-                04 / Writing
+                § 4 / Writing
               </span>
               <h2>Writing</h2>
             </div>
@@ -187,7 +216,7 @@ export default function Home() {
         <div className={`wrap ${styles.record}`} data-reveal>
           <div className="section-title">
             <span className="kicker" data-scramble aria-hidden="true">
-              05 / Record
+              § 5 / Record
             </span>
             <h2>Recently</h2>
           </div>

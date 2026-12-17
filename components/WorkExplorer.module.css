@@ -24,7 +24,7 @@
   font-size: var(--t-sm);
   color: var(--text-2);
   border: 1px solid var(--line-strong);
-  border-radius: 999px;
+  border-radius: 0;
   cursor: pointer;
 }
 .cats label span { font: 500 0.7rem / 1 var(--mono); color: var(--text-3); }
@@ -57,7 +57,7 @@
   transition: background 0.15s var(--ease);
 }
 .card[data-linked="true"]:hover { background: var(--bg-raised); }
-.card h3 { font-size: var(--t-lg); }
+.card h3 { font: 400 1.9rem / 1 var(--serif); }
 .card h3 a { color: var(--text); text-decoration: none; }
 .card h3 a::after { content: ""; position: absolute; inset: 0; }
 .card h3 a:focus-visible { outline: none; }

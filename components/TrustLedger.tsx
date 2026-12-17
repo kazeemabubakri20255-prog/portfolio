@@ -53,8 +53,8 @@ type RowState = "wait" | "send" | "done";
 const SEND_MS = 720;
 const GAP_MS = 260;
 
-// The page's one orchestrated moment: the requests are replayed one by one. Each is sent, checked, and its
-// real outcome struck in. All text is in the DOM from the start; the replay only reveals it.
+// The page's one orchestrated moment: the requests are replayed one by one. Each is sent and checked; what
+// the server leaked sits under a redaction bar that peels away, and when all five are in, the file is stamped. All text is in the DOM from the start; the replay only reveals it.
 export function TrustLedger() {
   const [states, setStates] = useState<RowState[]>(() => rows.map(() => "done"));
   const [live, setLive] = useState(false);
@@ -89,14 +89,9 @@ export function TrustLedger() {
   return (
     <figure className={styles.ledger} data-live={live || undefined}>
       <div className={styles.bar}>
-        <span className={styles.lights} aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
-        <span className={styles.title}>replay · authorized labs</span>
+        <span className={styles.title}>Exhibit A · Lab requests</span>
         <span className={styles.progress} aria-hidden="true">
-          {running ? `${done}/${rows.length}` : `${rows.length}/${rows.length} trusted too much`}
+          {done}/{rows.length}
         </span>
         <button type="button" className={styles.replay} onClick={play} disabled={running}>
           Replay
@@ -126,12 +121,19 @@ export function TrustLedger() {
               </span>
               <span className={styles.did}>
                 <span className="visually-hidden">Actually returned </span>
-                <span className={styles.val}>{r.did}</span>
+                <span className={styles.val}>
+                  {r.did}
+                  <span className={styles.redact} aria-hidden="true" />
+                </span>
               </span>
             </Link>
           </li>
         ))}
       </ol>
+      <p className={styles.stamp} data-show={!running || undefined} aria-hidden="true">
+        Trusted too much
+        <small>Verified in authorized labs</small>
+      </p>
       <figcaption className={styles.caption}>
         Requests I sent in authorized labs, with what the server should have done and what it did. Each row links to
         its write-up.

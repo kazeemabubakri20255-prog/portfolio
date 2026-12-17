@@ -6,33 +6,36 @@ engineer. Preserve the design language below. Every change should look deliberat
 ## The idea everything hangs on
 
 The site is about one question: **the server knew who was asking, but did it check whether they were allowed?**
-Visuals and motion act that question out: a request crosses a trust boundary, gets checked, and is either
-allowed or leaks. If an animation doesn't say something about trust, access or evidence, it doesn't ship.
+Every page is evidence for that question. If a visual doesn't say something about trust, access or evidence,
+it doesn't ship.
+
+## The look: the Case File
+
+The site reads like an assessment report someone pinned evidence into: paper, black ink, one red pen.
+
+- Paper `--bg #ecebe4`, raised cards `#f6f5ef`, ink `--text #151513`, hairlines `--line`, heavy rules
+  `--line-strong` at 1.5px. Cards get a hard offset shadow (`--shadow`), never a blur. No rounded corners.
+- Red (`--accent`) is the red pen: what leaked, severity, the one thing on a page that matters, link underlines.
+  Green (`--allow`) means authorized. Nothing else gets colour.
+- Type: Instrument Serif for titles (h1, h2, entry and project names; the red italic for emphasis),
+  IBM Plex Mono for anything a machine said or a form field (labels, requests, buttons, metadata, uppercase,
+  tracked), Schibsted Grotesk for reading.
+- Furniture: file header (`File / Subject / Status`), exhibits, `§ n` section numbers, stamps, redaction bars.
 
 ## Never
 
-- Matrix rain, glitch text across the page, fake "HACKING..." progress bars, skulls, padlock clip-art,
-  neon green on black, hooded figures. These say "I watched a hacker film", not "I test APIs".
-- Generic AI-site patterns: purple–blue gradients, floating glass cards, emoji icons, "Unleash" copy.
+- Dark "hacker" themes, matrix rain, glitch text, fake progress bars, skulls, padlocks, neon green.
+- Generic AI-site patterns: gradients, glass cards, glows, emoji icons, rounded pill buttons, "Unleash" copy.
 - Invented numbers or findings. Every claim comes from `content/` and its source.
 - Inline `style="..."` attributes in markup (the build fails). Put styles in CSS; set runtime values through the CSSOM.
-- Third-party scripts, fonts or images. `default-src 'none'`: everything is self-hosted.
-
-## Tokens (app/globals.css)
-
-- Graphite base `--bg #0f1114`; text `--text`, `--text-2`, `--text-3`.
-- `--accent` (muted cyan) is the only interactive colour. `--allow` green means *authorized*.
-  The warm scale (`--critical` → `--low`) means *severity / leaked*. Colour never decorates.
-- Type: Schibsted Grotesk for words, Martian Mono for anything a machine said (requests, statuses, labels).
-  Display headings are heavy (750–800) and tight (-0.04em). Section labels are mono, numbered `01 /`.
-- Layout: strict grid, hairline rules (`--line`), generous whitespace. Radius 8–12px, never pill buttons.
+- Third-party scripts, fonts or images. `default-src 'none'`: everything is self-hosted (fonts in `app/fonts/`).
 
 ## Motion rules
 
-- One orchestrated moment per view; everything else is quiet (fade/rise 8px, 0.5s, `--ease`).
-- Security animations: the hero trust-boundary canvas, the ledger replay, the BOLA before/after strip,
-  scramble-in on section labels, the scan sweep on project rows. Reuse these before inventing new ones.
-- Canvas: cap DPR at 2, pause when off-screen or the tab is hidden, fewer particles below 720px.
+- One orchestrated moment per view: on the home page, Exhibit A replays each request, peels the redaction off
+  what leaked and stamps the file. Everything else is quiet (fade/rise 10px, 0.6s, `--ease`).
+- Reuse before inventing: redaction peel, stamp slam, `§` labels decoding in, one square per finding,
+  the BOLA before/after strip.
 - `prefers-reduced-motion: reduce` gets the finished state with no movement. Text is always in the DOM
   (animations reveal it, never generate it), so screen readers and no-JS visitors see everything.
 
