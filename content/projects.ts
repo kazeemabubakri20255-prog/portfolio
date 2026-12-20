@@ -568,6 +568,55 @@ in-scope     203.0.113.5  (in-scope entry 203.0.113.0/28) [no bounty, max medium
     stack: ["Linux", "SSH", "Bash"],
     links: { repo: `${GH}/bandit-practice` },
   },
+  {
+    slug: "gbedu",
+    name: "Gbedu",
+    kind: "lab",
+    tagline: "A ticketing app built to be broken, then assessed end to end",
+    categories: ["application-security", "labs", "backend-engineering"],
+    year: "2026",
+    status: "Live, CTF running",
+    evidence: "repository",
+    summary:
+      "A full-stack campus ticketing app — events, QR tickets, a wallet, reviews and an organizer dashboard — built to look and work like a real product, with deliberate flaws hidden inside. I then assessed it end to end and wrote the findings up as a formal report. A public leaderboard lets others attempt the same challenge.",
+    problem:
+      "Most practice targets look broken, so the bugs are obvious and the lesson is shallow. Real applications look finished; the flaw is the one request nobody checks.",
+    whyItMatters:
+      "Building a believable target and then attacking my own work is the closest thing to a real engagement. The same app that renders a clean booking flow also exposes, to a careful tester, a path that ends in full account takeover.",
+    stack: ["React", "Vite", "Netlify Functions", "Netlify Blobs", "JWT", "bcrypt"],
+    decisions: [
+      {
+        title: "Built to pass as real",
+        body: "The app is fully functional — booking, QR entry, wallet top-ups and refunds, reviews, an organizer dashboard with gate check-in. The weaknesses live inside behaviour a working app would have, not bolted on, so finding them takes method rather than luck.",
+      },
+      {
+        title: "OWASP Top 10, not toy bugs",
+        body: "Seven findings spanning authentication, broken access control and information disclosure, mapped to the OWASP Top 10 (2021) and API Security Top 10 (2023), and scored with CVSS 3.1.",
+      },
+      {
+        title: "The chain, not the checklist",
+        body: "What matters is less each isolated issue than how they link into a single path to full account takeover. The report follows that chain from first foothold to administrative control.",
+      },
+      {
+        title: "A report, not a brag",
+        body: "Each finding carries severity, the affected endpoint, reproduction steps and a concrete fix — the shape of a real assessment deliverable, not a flag dump.",
+      },
+    ],
+    security: [
+      "Deliberately vulnerable: a learning target, never a template for production.",
+      "The source is kept private while the challenge is live, so the flaws aren't a copy-paste answer key.",
+    ],
+    limitations: [
+      "The flaws are chosen to teach specific risk classes, not to cover every variant of each.",
+      "Severity scoring is indicative for a lab, not calibrated against production targets.",
+    ],
+    numbers: [
+      { label: "Findings", value: "7" },
+      { label: "Highest severity", value: "Critical" },
+      { label: "OWASP categories", value: "5" },
+    ],
+    links: { live: "https://gbedu-ctf.netlify.app" },
+  },
 ];
 
 export const featuredTools = ["sentrix", "bola-probe", "secheaders"];
