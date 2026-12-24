@@ -145,10 +145,10 @@ export const projects: Project[] = [
     tagline: "API authorization tester",
     categories: ["security-tools", "application-security"],
     year: "2026",
-    status: "v0.3.0, tested in CI",
+    status: "v0.4.0, tested in CI",
     evidence: "repository",
     summary:
-      "A command-line tool that tests an API for broken object-level authorization by requesting each object as its owner and as every other identity, then comparing the responses.",
+      "A command-line tool that tests REST and GraphQL APIs for broken object-level authorization by requesting each object as its owner and as every other identity, then comparing the responses.",
     problem:
       "When an API checks who you are but not whether an object is yours, the leak arrives as a normal 200 OK with valid data. Scanners looking for errors walk straight past it.",
     whyItMatters:
@@ -170,11 +170,12 @@ export const projects: Project[] = [
       { title: "Read-only by default", body: "POST, PUT, PATCH and DELETE can change other users' data, so a config using them is rejected unless --allow-unsafe-methods is passed." },
       { title: "A verdict for 'look at this'", body: "Many APIs answer forbidden requests with 200 and an error body. Calling those vulnerable creates false positives; calling them enforced hides partial leaks. They become review." },
       { title: "Redirects are not followed", body: "A 302 to a login page is a refusal, not a leak." },
+      { title: "GraphQL refusals hide inside a 200", body: "GraphQL servers usually answer 200 even when they refuse. Since v0.4.0 a response whose data holds no values counts as enforced, with the server's error as the reason, and mutations need --allow-unsafe-methods. Against Ledgerline it flags the nested user { accounts } path and passes the direct account(id:) one." },
       { title: "Markers beat similarity", body: "An object can list values only its owner should see. Finding one in another identity's response is direct evidence of a leak, even when the body is shaped differently. A marker missing from the owner's own response makes the result no-baseline, so a typo can't hide leaks." },
     ],
     security: ["Tokens are read from the environment, never from the config file.", "A delay between requests and an authorized-use notice on every run."],
     limitations: [
-      "Tests only the objects and identities it is given; it doesn't discover endpoints or guess IDs.",
+      "Tests only the objects and identities it is given; it doesn't discover endpoints, guess IDs or read GraphQL schemas.",
       "Without a marker, similarity is textual, so the same object in a different shape may land in review rather than vulnerable.",
     ],
     demo: {
