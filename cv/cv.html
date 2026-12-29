@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kazeem Abubakri — CV</title>
+<style>
+  @font-face { font-family: "Instrument Serif"; src: url("../app/fonts/instrument-serif.woff2") format("woff2"); font-weight: 400; font-style: normal; }
+  @font-face { font-family: "Schibsted Grotesk"; src: url("../app/fonts/schibsted-grotesk.woff2") format("woff2"); font-weight: 400 700; font-style: normal; }
+  @font-face { font-family: "IBM Plex Mono"; src: url("../app/fonts/ibm-plex-mono-400.woff2") format("woff2"); font-weight: 400; font-style: normal; }
+  @font-face { font-family: "IBM Plex Mono"; src: url("../app/fonts/ibm-plex-mono-500.woff2") format("woff2"); font-weight: 500; font-style: normal; }
+
+  :root {
+    --ink: #151513;
+    --ink-2: #3b3a35;
+    --ink-3: #66645b;
+    --line: #c9c6ba;
+    --accent: #b52c19;
+  }
+
+  @page {
+    size: A4;
+    margin: 13mm 15mm;
+    @bottom-right {
+      content: "Kazeem Abubakri · page " counter(page) " / " counter(pages);
+      font-family: "IBM Plex Mono"; font-size: 7pt; color: #9a988d;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Schibsted Grotesk", sans-serif;
+    color: var(--ink);
+    font-size: 9.3pt;
+    line-height: 1.42;
+    margin: 0;
+  }
+
+  .name {
+    font-family: "Instrument Serif", serif;
+    font-size: 30pt;
+    line-height: 1;
+    letter-spacing: 0.2px;
+    margin: 0;
+  }
+  .headline {
+    font-family: "IBM Plex Mono"; font-weight: 500;
+    font-size: 8pt; letter-spacing: 1.4px; text-transform: uppercase;
+    color: var(--accent);
+    margin: 5pt 0 0;
+  }
+  .contact {
+    font-family: "IBM Plex Mono";
+    font-size: 7.6pt; color: var(--ink-2);
+    margin: 7pt 0 0;
+  }
+  .contact a { color: var(--ink-2); text-decoration: none; }
+  .rule { height: 1.5px; background: var(--ink); margin: 9pt 0 2pt; }
+
+  section { margin-top: 11pt; }
+  h2 {
+    font-family: "IBM Plex Mono"; font-weight: 500;
+    font-size: 8pt; letter-spacing: 1.6px; text-transform: uppercase;
+    color: var(--ink);
+    margin: 0 0 6pt;
+    padding-bottom: 3pt;
+    border-bottom: 1px solid var(--line);
+  }
+  h2::before { content: "§ "; color: var(--accent); }
+
+  .summary { color: var(--ink-2); margin: 0; }
+
+  .entry { margin-bottom: 7pt; break-inside: avoid; }
+  .entry:last-child { margin-bottom: 0; }
+  .entry-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10pt; }
+  .entry-title { font-weight: 700; }
+  .entry-org { color: var(--ink-3); font-weight: 400; }
+  .entry-date {
+    font-family: "IBM Plex Mono"; font-size: 7.4pt; color: var(--ink-3);
+    white-space: nowrap; letter-spacing: 0.2px;
+  }
+  ul { margin: 2pt 0 0; padding-left: 12pt; }
+  li { margin: 1.5pt 0; color: var(--ink-2); }
+  li::marker { color: var(--accent); }
+  .win { color: var(--accent); font-weight: 700; }
+
+  .skills p { margin: 0 0 3.5pt; }
+  .skills .k { font-weight: 700; color: var(--ink); }
+
+  a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+
+  <header>
+    <h1 class="name">Kazeem Abubakri</h1>
+    <p class="headline">Application Security · Web, API &amp; Mobile Penetration Testing</p>
+    <p class="contact">
+      Lagos, Nigeria &nbsp;·&nbsp; kazeemabubakri20255@gmail.com &nbsp;·&nbsp; +234 708 007 0016<br>
+      kazeem-abubakri.vercel.app &nbsp;·&nbsp; github.com/kazeemabubakri20255-prog &nbsp;·&nbsp; linkedin.com/in/kazeem-abubakri-9b8209386
+    </p>
+    <div class="rule"></div>
+  </header>
+
+  <section>
+    <h2>Profile</h2>
+    <p class="summary">Computer Science student at the University of Lagos, focused on application security. I test web,
+    API and mobile applications in authorised environments, write security tools in Python, and report findings in a way
+    the product owner can act on. I stay within the agreed scope — when I noticed weaknesses on my university's student
+    portal, I used passive checks only and reported them to the IT directorate instead of testing further. I build and
+    publish my own security tools and assessment reports on GitHub.</p>
+  </section>
+
+  <section>
+    <h2>Education</h2>
+    <div class="entry">
+      <div class="entry-head">
+        <div><span class="entry-title">University of Lagos (UNILAG)</span></div>
+        <div class="entry-date">2025 – 2029 (expected)</div>
+      </div>
+      <ul>
+        <li>BSc Computer Science, Faculty of Computing and Informatics. Cumulative CGPA 4.60 / 5.00 after 100 level.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Competitions &amp; Recognition</h2>
+    <div class="entry">
+      <div class="entry-head">
+        <div><span class="entry-title">FORTIFY 2026 Security Challenge</span> <span class="entry-org">— NITHUB UNILAG Cybersecurity Community</span></div>
+        <div class="entry-date">December 2026</div>
+      </div>
+      <ul><li><span class="win">Winner.</span> Prize: one month of TryHackMe Premium.</li></ul>
+    </div>
+    <div class="entry">
+      <div class="entry-head">
+        <div><span class="entry-title">Hack The Holidays 2026 CTF</span> <span class="entry-org">— Peshawar Pentesters / WebVerse Labs</span></div>
+        <div class="entry-date">December 2026</div>
+      </div>
+      <ul>
+        <li>Finished <strong>130th of 1,071 players</strong> from 92 countries; 9 web, API and server-side challenges solved — SSI injection, blind SQL and NoSQL injection, XXE / XInclude LFI, PHP type juggling, JWT forgery and <code>kid</code> key confusion, and business-logic bypass.</li>
+        <li>Certificate of participation. Writeups: github.com/kazeemabubakri20255-prog/ctf-writeups</li>
+      </ul>
+    </div>
+    <div class="entry">
+      <div class="entry-head">
+        <div><span class="entry-title">SecLeaf Q4 Operations CTF</span> <span class="entry-org">— Capture the flag, team event</span></div>
+        <div class="entry-date">October 2026</div>
+      </div>
+      <ul><li>Finished 179th of 378+ teams. Certificate of participation.</li></ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Security Experience &amp; Projects</h2>
+    <div class="entry">
+      <div class="entry-head">
+        <div><span class="entry-title">API Security Assessment</span> <span class="entry-org">— VAmPI (vulnerable REST API)</span></div>
+        <div class="entry-date">December 2026</div>
+      </div>
+      <ul>
+        <li>Tested by hand with curl across user accounts; found five issues mapped to the OWASP API Security Top 10 (2023): account takeover via unauthorised password change, mass assignment to self-grant admin, BOLA on object reads, an unauthenticated debug endpoint exposing every plaintext password, and username enumeration.</li>
+        <li>Wrote up each finding with proof of concept, impact, root cause and fix (vampi-api-security-lab on GitHub).</li>
+      </ul>
+    </div>
+    <div class="entry">
+      <div class="entry-head">
+        <div><span class="entry-title">Responsible Disclosure</span> <span class="entry-org">— University student portal</span></div>
+        <div class="entry-date">October 2026</div>
+      </div>
+      <ul>
+        <li>Passive checks only (curl and securityheaders.com): no HTTP→HTTPS redirect, no HSTS, missing security headers, and headers leaking software versions.</li>
+        <li>Reported to the university IT directorate (CITS); the Director acknowledged the report. Plan a passive re-check once fixed.</li>
+      </ul>
+    </div>
+    <div class="entry">
+      <div class="entry-head">
+        <div><span class="entry-title">Penetration Testing Lab Reports</span></div>
+        <div class="entry-date">2026</div>
+      </div>
+      <ul>
+        <li>Metasploitable 2 internal test following PTES: 15 findings rated by severity — vsftpd 2.3.4 and UnrealIRCd backdoors, Samba and distcc RCE, default credentials — each with evidence and remediation.</li>
+        <li>OWASP Juice Shop and DVWA: SQL injection login bypass found manually after sqlmap missed it, DOM-based XSS, IDOR, a missing server-side admin check, and command injection and file upload leading to code execution.</li>
+      </ul>
+    </div>
+    <div class="entry">
+      <div class="entry-head">
+        <div><span class="entry-title">Mobile &amp; Web Application Testing</span></div>
+        <div class="entry-date">2026</div>
+      </div>
+      <ul>
+        <li>DIVA APK static analysis with MobSF (CyberProwess Bootcamp): report with findings table, permission review and prioritised fixes.</li>
+        <li>Tested my own applications with OWASP ZAP and Burp Suite; practised recon on authorised targets with subfinder, httpx, nuclei and ffuf.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Security Tools Built</h2>
+    <div class="entry">
+      <ul>
+        <li><strong>SENTRIX</strong> — open-source web security assessment platform (FastAPI, PostgreSQL, Celery, Next.js). Scans only targets whose ownership is proven by a DNS TXT record, runs 31 passive checks behind an SSRF-safe network layer, and produces PDF reports. 266 automated tests and CI.</li>
+        <li><strong>bola-probe</strong> — Python CLI that tests APIs for broken object-level authorisation (OWASP API1) by replaying each request as every user and comparing responses. Read-only by default; CI-tested on Python 3.10–3.13.</li>
+        <li><strong>secheaders</strong> — HTTP security-header and cookie auditor (CLI and live web app). Grades a site A–F and can fail a CI build; the server-side fetcher blocks private and cloud-metadata addresses (SSRF).</li>
+        <li><strong>MiniSOC</strong> — Python IDS/response tool: detects activity with Scapy, stores events in SQLite, Rich terminal UI, blocks addresses via iptables.</li>
+        <li><strong>Log Correlation Engine</strong> — links security events across several log sources. <strong>Sentinel</strong> — AI threat-detection service (TypeScript, Express) for the 0G Labs Zero Cup hackathon.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Certifications &amp; Training</h2>
+    <div class="entry">
+      <ul>
+        <li>Ethical Hacking Bootcamp Cohort 3, CyberProwess — certificate CP-C3-2026-006 (issued 19 Oct 2026).</li>
+        <li>Offensive Security Foundations (OSF) Cohort 1, Exploit Forge Academy — completed 11 Dec 2026.</li>
+        <li>C3SA Certified Cyber Security Analyst, CyberWarfare Labs (2026). NITHUB Cybersecurity Cohort 1 — completed.</li>
+        <li>PortSwigger Web Security Academy, server-side path — all 52 labs incl. all 12 access-control labs (Oct 2026).</li>
+        <li>Hackviser: Cyber Kill Chain and Network Fundamentals exams — passed Oct 2026. Cisco Networking Academy: Networking — completed.</li>
+        <li>In progress: TryHackMe Jr Penetration Tester path, Cisco Ethical Hacking. Planned: ISC2 Certified in Cybersecurity (CC).</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Leadership &amp; Community</h2>
+    <div class="entry">
+      <div class="entry-head">
+        <div><span class="entry-title">Technical Team</span> <span class="entry-org">— NITHUB UNILAG Cybersecurity Community</span></div>
+        <div class="entry-date">2026</div>
+      </div>
+      <ul>
+        <li>One of 7 organisers for a community of 50+ members; plan mini-CTFs and Red, Blue and Purple team training tracks.</li>
+        <li>Posted 55 days of daily security work publicly, with screenshots and terminal output.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="skills">
+    <h2>Technical Skills</h2>
+    <p><span class="k">Web &amp; API testing:</span> SQL injection, SSRF, broken access control (BOLA/IDOR), mass assignment, authentication flaws, command injection, path traversal, file upload, OWASP Top 10 and API Security Top 10</p>
+    <p><span class="k">Tools:</span> Burp Suite, OWASP ZAP, sqlmap, Nmap, Metasploit, MobSF, Kali Linux, Wireshark, Scapy, ffuf, httpx, subfinder, nuclei, curl</p>
+    <p><span class="k">Languages &amp; frameworks:</span> Python, C, JavaScript, TypeScript, FastAPI, Django, Next.js, React</p>
+    <p><span class="k">Engineering:</span> PostgreSQL, Celery, Docker, pytest, GitHub Actions CI</p>
+    <p><span class="k">Foundations:</span> OSI and TCP/IP, ports and protocols, subnetting, Cyber Kill Chain, applied cryptography</p>
+    <p><span class="k">Practice platforms:</span> PortSwigger Academy, TryHackMe, Hack The Box, Hackviser, OverTheWire Bandit</p>
+  </section>
+
+</body>
+</html>
