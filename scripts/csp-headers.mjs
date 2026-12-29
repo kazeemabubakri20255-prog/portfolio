@@ -1,10 +1,10 @@
-// Post-build step: writes out/_headers for Netlify.
+// Post-build step: writes security headers for both hosts.
+//   - out/_headers  : Netlify format (publish dir)
+//   - vercel.json   : Vercel format (read from the repo root), committed to git
 //
 // Next.js inlines small <script> blocks (the RSC payload) into every page. Instead of allowing
 // 'unsafe-inline', this hashes each page's inline scripts and emits a Content-Security-Policy
-// for that exact path. Same-name headers from overlapping Netlify rules are merged into one
-// comma-separated value (which browsers read as several policies that must all pass), so the CSP
-// is only ever set per path, never in the catch-all rule.
+// for that exact path. The policy is only ever set per path, never in the catch-all rule.
 //
 // The 404 page is served for unknown paths, which no per-path rule matches, so its policy is
 // added as a <meta> tag instead.
@@ -15,14 +15,6 @@ import { join, relative, sep } from "node:path";
 
 const OUT = "out";
 
-// Netlify injects a badge into every page on its free plan (/.netlify/scripts/hud). The badge
-// builds a srcdoc iframe, which inherits this page's policy, so it needs three allowances:
-//   - its one inline <script>, allowed by hash (pinned below; see scripts/netlify-badge.md);
-//   - inline <style>, because its CSS embeds the viewport size and so has no stable hash;
-//   - form-action to app.netlify.com, for the badge's "build a site" prompt.
-// Scripts stay hash-only. Inline CSS cannot execute code.
-export const NETLIFY_BADGE_SCRIPT = "sha256-BkKP2XO6WOEc3kXOiLr2ZoY83hamalKjPY9xBcbXVuw=";
-
 const base = [
   "default-src 'none'",
   "style-src 'self' 'unsafe-inline'",
@@ -31,7 +23,7 @@ const base = [
   "connect-src 'self'",
   "manifest-src 'self'",
   "base-uri 'none'",
-  "form-action https://app.netlify.com",
+  "form-action 'none'",
   "object-src 'none'",
 ];
 
@@ -67,12 +59,13 @@ const inlineScripts = (html) => {
 const policy = (hashes, { meta = false } = {}) =>
   [
     ...base,
-    `script-src 'self' '${NETLIFY_BADGE_SCRIPT}' ${hashes.map((h) => `'${h}'`).join(" ")}`.trim(),
+    `script-src 'self' ${hashes.map((h) => `'${h}'`).join(" ")}`.trim(),
     // frame-ancestors is ignored in <meta>; X-Frame-Options covers that case.
     ...(meta ? [] : ["frame-ancestors 'none'", "upgrade-insecure-requests"]),
   ].join("; ");
 
-const rules = [];
+const netlifyRules = [];
+const vercelRules = [];
 let pages = 0;
 
 for (const file of walk(OUT).filter((f) => f.endsWith(".html"))) {
@@ -99,16 +92,36 @@ for (const file of walk(OUT).filter((f) => f.endsWith(".html"))) {
         ? [`/${rel.slice(0, -"index.html".length)}`, `/${rel.slice(0, -"/index.html".length)}`, `/${rel}`]
         : [`/${rel}`, `/${rel.replace(/\.html$/, "")}`];
 
-  for (const p of paths) rules.push(`${p}\n  Content-Security-Policy: ${policy(hashes)}`);
+  const csp = policy(hashes);
+  for (const p of paths) netlifyRules.push(`${p}\n  Content-Security-Policy: ${csp}`);
+  // Vercel matches request paths, so skip the .html variants and de-duplicate.
+  const sources = [...new Set(paths.filter((p) => !p.endsWith(".html")))];
+  for (const source of sources) {
+    vercelRules.push({ source, headers: [{ key: "Content-Security-Policy", value: csp }] });
+  }
   pages++;
 }
 
+// --- Netlify: out/_headers ---
 const commonBlock = `/*\n${Object.entries(common)
   .map(([k, v]) => `  ${k}: ${v}`)
   .join("\n")}`;
-
 const cache = `/_next/static/*\n  Cache-Control: public, max-age=31536000, immutable`;
-const fonts = `/kazeem-abubakri-cv.pdf\n  Content-Disposition: inline; filename="Kazeem-Abubakri-CV.pdf"`;
+const cvHeader = `/kazeem-abubakri-cv.pdf\n  Content-Disposition: inline; filename="Kazeem-Abubakri-CV.pdf"`;
+writeFileSync(join(OUT, "_headers"), [commonBlock, cache, cvHeader, ...netlifyRules].join("\n\n") + "\n");
 
-writeFileSync(join(OUT, "_headers"), [commonBlock, cache, fonts, ...rules].join("\n\n") + "\n");
-console.log(`csp-headers: wrote per-path CSP for ${pages} pages (${rules.length} rules) to ${OUT}/_headers`);
+// --- Vercel: vercel.json (committed, read from the repo root) ---
+const vercelConfig = {
+  $schema: "https://openapi.vercel.sh/vercel.json",
+  trailingSlash: true,
+  cleanUrls: true,
+  headers: [
+    { source: "/(.*)", headers: Object.entries(common).map(([key, value]) => ({ key, value })) },
+    { source: "/_next/static/(.*)", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+    { source: "/kazeem-abubakri-cv.pdf", headers: [{ key: "Content-Disposition", value: 'inline; filename="Kazeem-Abubakri-CV.pdf"' }] },
+    ...vercelRules,
+  ],
+};
+writeFileSync("vercel.json", JSON.stringify(vercelConfig, null, 2) + "\n");
+
+console.log(`csp-headers: wrote per-path CSP for ${pages} pages — ${netlifyRules.length} Netlify rules, ${vercelRules.length} Vercel rules`);
