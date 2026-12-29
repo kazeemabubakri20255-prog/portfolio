@@ -10,6 +10,12 @@ export const recognition = [
     note: "Prize: one month of TryHackMe Premium.",
   },
   {
+    title: "Hack The Holidays 2026 CTF",
+    org: "Peshawar Pentesters / WebVerse Labs",
+    date: "December 2026",
+    note: "Finished 130th of 1,071 players from 92 countries. Nine web, API and server-side challenges solved. Certificate of participation.",
+  },
+  {
     title: "SecLeaf Q4 Operations CTF",
     org: "Capture the flag, team event",
     date: "October 2026",
