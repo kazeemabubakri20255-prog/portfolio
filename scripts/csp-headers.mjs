@@ -113,6 +113,11 @@ writeFileSync(join(OUT, "_headers"), [commonBlock, cache, cvHeader, ...netlifyRu
 // --- Vercel: vercel.json (committed, read from the repo root) ---
 const vercelConfig = {
   $schema: "https://openapi.vercel.sh/vercel.json",
+  // Serve out/ as plain files. Vercel's Next.js preset renames the chunks during its build,
+  // which changes the inline scripts and breaks the hashes below.
+  framework: null,
+  buildCommand: "npm run build",
+  outputDirectory: "out",
   trailingSlash: true,
   cleanUrls: true,
   headers: [
