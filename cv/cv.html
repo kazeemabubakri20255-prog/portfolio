@@ -207,6 +207,7 @@
     <h2>Security Tools Built</h2>
     <div class="entry">
       <ul>
+        <li><strong>Bulwark</strong> — brute force detection and automated response for SSH, web logins and APIs (Python, Go, Redis, PostgreSQL, nftables, Docker). Seven rules mapped to MITRE ATT&amp;CK feed a 0–100 score with a reason for every point. In the lab evaluation it detected 5 of 5 attacks, with no automatic blocks on normal users. Demo: <span class="id">bulwark-eosin.vercel.app</span></li>
         <li><strong>SENTRIX</strong> — open-source web security assessment platform (FastAPI, PostgreSQL, Celery, Next.js). Scans only targets whose ownership is proven by a DNS TXT record, runs 31 passive checks behind an SSRF-safe network layer, and produces PDF reports. 266 automated tests and CI.</li>
         <li><strong>bola-probe</strong> — Python CLI that tests APIs for broken object-level authorisation (OWASP API1) by replaying each request as every user and comparing responses. Read-only by default; CI-tested on Python 3.10–3.13.</li>
         <li><strong>secheaders</strong> — HTTP security-header and cookie auditor (CLI and live web app). Grades a site A–F and can fail a CI build; the server-side fetcher blocks private and cloud-metadata addresses (SSRF).</li>

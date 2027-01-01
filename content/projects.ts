@@ -58,6 +58,69 @@ const GH = "https://github.com/kazeemabubakri20255-prog";
 
 export const projects: Project[] = [
   {
+    slug: "bulwark",
+    name: "Bulwark",
+    kind: "tool",
+    tagline: "Brute force detection and automated response",
+    categories: ["security-operations", "security-tools", "backend-engineering"],
+    year: "2026",
+    status: "v1.0, tested in CI",
+    evidence: "repository",
+    summary:
+      "Reads SSH, web and API login logs as they are written, scores each suspected brute force attack from 0 to 100, and then blocks the source at the firewall, asks a human or just logs it. Every point in the score comes with a reason.",
+    problem:
+      "Blocking on a failed-login count alone misses slow and distributed attacks, and it can lock out someone who only forgot their password.",
+    whyItMatters:
+      "An automatic ban is an access decision made without a person. It should be able to show its evidence, expire on its own and be easy to undo.",
+    architecture: {
+      text: `auth logs ──► collector ──► ingest ──► Redis
+                                         │
+                       engine (7 rules) ◄┘
+                          │ detections
+                          ▼
+                       scorer ──signed decision──► responder (Go) ──► nftables ban
+                                                       │
+                       dashboard ◄── api ◄── Postgres ◄┘ cases + audit log`,
+      components: [
+        { name: "engine", role: "Seven rules mapped to MITRE ATT&CK: fast and slow brute force, password spray, distributed attack, credential stuffing, login after attack, username enumeration." },
+        { name: "scorer", role: "Adds or removes points for evidence such as IP reputation, hosting networks, targeted usernames and a recent clean login. 80 or more blocks; 50 to 79 goes to a human." },
+        { name: "responder", role: "Go binary on the firewall host. Bans are nftables entries that expire after 1 hour, then 24 hours, then 7 days for repeat offenders." },
+        { name: "dashboard", role: "Next.js case view: timeline, score with reasons, active bans and controls. Its buttons send signed commands and never touch the firewall directly." },
+      ],
+    },
+    stack: ["Python", "Go", "FastAPI", "Redis", "PostgreSQL", "Vector", "nftables", "Next.js", "Docker"],
+    decisions: [
+      { title: "Only signed decisions are acted on", body: "The responder runs a block only if the scorer signed it, and it never bans an allowlisted address." },
+      { title: "Old evidence never bans", body: "After downtime, a backlog of old events raises no detection, and the responder refuses any decision whose evidence is over 10 minutes old.", ref: "ADR 0008" },
+      { title: "Firewall and records are reconciled", body: "Every 2 minutes the responder compares the firewall's blocklist with its own records and repairs whichever side is wrong.", ref: "ADR 0009" },
+    ],
+    security: [
+      "Passwords are never logged.",
+      "The responder pauses itself if more than 30 bans happen in a minute.",
+      "The dashboard listens on localhost only. The public demo replays a recorded session with its controls turned off.",
+    ],
+    limitations: [
+      "Evaluated in a Docker lab with simulated attackers and simulated IP reputation, not on a production network.",
+      "A distributed attack on one account is sent to a human rather than blocked automatically.",
+    ],
+    demo: {
+      type: "output",
+      lang: "plaintext",
+      caption: "The first decision against the Hydra attacker in the lab.",
+      code: `BLOCK src_ip=172.30.0.3 score 85: R1 fast-bruteforce
+   +40  R1 fast-bruteforce fired: 10 matching attempts in 60s
+   +25  reputation: abuse confidence 85%
+   +10  source is a hosting/VPS network (LabHost VPS (simulated)), not a home ISP
+   +10  targets common attack usernames: admin, root`,
+    },
+    links: { repo: `${GH}/bulwark`, live: "https://bulwark-eosin.vercel.app", docs: `${GH}/bulwark/blob/main/docs/DESIGN.md` },
+    numbers: [
+      { label: "Lab attacks detected", value: "5 of 5" },
+      { label: "Normal users auto-blocked", value: "0" },
+      { label: "Slowest detection", value: "0.5 s" },
+    ],
+  },
+  {
     slug: "sentrix",
     name: "SENTRIX",
     kind: "tool",
