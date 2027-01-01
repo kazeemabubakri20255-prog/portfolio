@@ -16,6 +16,12 @@ export const recognition = [
     note: "Finished 130th of 1,071 players from 92 countries. Nine web, API and server-side challenges solved. Certificate of participation.",
   },
   {
+    title: "Advent of Cyber 2026 and its SideQuest",
+    org: "TryHackMe",
+    date: "December 2026",
+    note: "Completed the main event and the SideQuest. Certificates THM-KYIAUH16WW and THM-KIIKNGBYDZ.",
+  },
+  {
     title: "SecLeaf Q4 Operations CTF",
     org: "Capture the flag, team event",
     date: "October 2026",
